@@ -12,6 +12,8 @@ cf. Sparse array:
     http://en.wikipedia.org/wiki/Sparse_array
 '''
 
+from bisect import bisect_left
+
 
 class SparseList(object):
     '''
@@ -81,21 +83,12 @@ class SparseList(object):
         if not keys_to_remove:
             return
 
-        keys_removed = 0
-        removing_tail = keys_to_remove[-1] == self.size - 1
-
-        for current_key in sorted(self.elements.keys()):
-            if current_key < keys_to_remove[0]:
-                continue
-
-            elif keys_removed < len(keys_to_remove) and current_key > keys_to_remove[keys_removed]:
-                keys_removed += 1
-
-            if keys_removed and not removing_tail:
-                self.elements[current_key - keys_removed] = self.elements[current_key]
-
-            del self.elements[current_key]
-
+        removed = sorted(set(keys_to_remove))
+        self.elements = {
+            k - bisect_left(removed, k): v
+            for k, v in self.elements.items()
+            if k not in keys_to_remove
+        }
         self.size -= len(keys_to_remove)
 
     def __delslice__(self, start, stop):
@@ -108,8 +101,8 @@ class SparseList(object):
         for index in range(self.size):
             yield self[index]
 
-    def __contains__(self, index):
-        return index in self.elements.values()
+    def __contains__(self, value):
+        return value in self.elements.values() or (value == self.default and len(self.elements) < self.size)
 
     def __repr__(self):
         return '[{}]'.format(', '.join([str(e) for e in self]))
