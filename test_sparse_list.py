@@ -459,3 +459,20 @@ class TestSparseList:
         sl[2] = None
         assert 6 == len(sl)
         assert 0 == sl.population()
+
+    @pytest.mark.parametrize('values, sl_slice', [
+        ([3, 2, 3, None, None, 2], slice(3, 5)),
+        ([1, None, 1, None, 3, 2, 3, None], slice(1, 6, 1)),
+        ([1, None, 1, None, 3, 2, 3, None], slice(1, 7, 2)),
+        ([1, 2, 3, 4], slice(None)),
+    ])
+    def test_delitem_slice_matches_list(self, values, sl_slice):
+        sl = sparse_list.SparseList(values, None)
+        del values[sl_slice]
+        del sl[sl_slice]
+        assert values == list(sl)
+        assert len(values) == len(sl)
+
+    def test_contains_default_value(self):
+        assert None in sparse_list.SparseList([None, 1], None)
+        assert None not in sparse_list.SparseList([1, 2], None)
