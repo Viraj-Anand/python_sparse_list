@@ -476,3 +476,11 @@ class TestSparseList:
     def test_contains_default_value(self):
         assert None in sparse_list.SparseList([None, 1], None)
         assert None not in sparse_list.SparseList([1, 2], None)
+
+    def test_setitem_negative_index_and_default_overwrite(self):
+        sl = sparse_list.SparseList([0, 1, 0], 0)
+        sl[-1] = 5
+        assert list(sl) == [0, 1, 5]
+        sl[1] = 0
+        assert list(sl) == [0, 0, 5]
+        assert len(sl) == 3
